@@ -1,0 +1,291 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                  AI-DRIVEN IOT SMART AGRICULTURE SYSTEM                      ║
+║                         DATA FLOW DIAGRAM                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          LAYER 1: SENSOR LAYER                              │
+│                         (Physical Data Collection)                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │   Soil       │  │ Temperature  │  │   Humidity   │  │     pH       │
+    │  Moisture    │  │   Sensor     │  │   Sensor     │  │   Sensor     │
+    │   Sensor     │  │              │  │              │  │              │
+    └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
+           │                  │                  │                  │
+           │                  │                  │                  │
+    ┌──────▼──────────────────▼──────────────────▼──────────────────▼───────┐
+    │                                                                         │
+    │                    ┌──────────────────────┐                           │
+    │                    │    Edge Node 1       │                           │
+    │                    │   (ESP32/RPi Zero)   │                           │
+    │                    │                      │                           │
+    │                    │  • Data Collection   │                           │
+    │                    │  • Local Processing  │                           │
+    │                    │  • Data Validation   │                           │
+    │                    │  • Local Storage     │                           │
+    │                    └──────────┬───────────┘                           │
+    │                               │                                        │
+    └───────────────────────────────┼────────────────────────────────────────┘
+                                    │
+    ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+    │     NPK      │  │     PAR      │  │    Rain      │  │    Wind      │
+    │   Sensor     │  │   Sensor     │  │    Gauge     │  │   Sensor     │
+    └──────┬───────┘  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘
+           │                  │                  │                  │
+           │                  │                  │                  │
+    ┌──────▼──────────────────▼──────────────────▼──────────────────▼───────┐
+    │                                                                         │
+    │                    ┌──────────────────────┐                           │
+    │                    │    Edge Node 2       │                           │
+    │                    │   (ESP32/RPi Zero)   │                           │
+    │                    └──────────┬───────────┘                           │
+    │                               │                                        │
+    └───────────────────────────────┼────────────────────────────────────────┘
+                                    │
+                                    │  [Similar structure for Node 3...N]
+                                    │
+                                    │
+┌───────────────────────────────────▼───────────────────────────────────────────┐
+│                        LAYER 2: COMMUNICATION LAYER                           │
+│                      (Data Transmission & Aggregation)                        │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+                                    │
+                    ┌───────────────┴───────────────┐
+                    │                               │
+            ┌───────▼────────┐              ┌───────▼────────┐
+            │   LoRaWAN      │              │     WiFi       │
+            │  (Long Range)  │              │  (Short Range) │
+            └───────┬────────┘              └───────┬────────┘
+                    │                               │
+                    └───────────────┬───────────────┘
+                                    │
+                    ┌───────────────▼───────────────┐
+                    │                               │
+                    │      ┌─────────────────┐     │
+                    │      │  Edge Gateway   │     │
+                    │      │ (Raspberry Pi 4)│     │
+                    │      │                 │     │
+                    │      │ • Data Receive  │     │
+                    │      │ • Aggregation   │     │
+                    │      │ • Validation    │     │
+                    │      │ • Local DB      │     │
+                    │      │   (SQLite)      │     │
+                    │      └────────┬────────┘     │
+                    │               │              │
+                    └───────────────┼──────────────┘
+                                    │
+                    ┌───────────────▼───────────────┐
+                    │    Internet Connection        │
+                    │  (WiFi/Ethernet/Cellular)     │
+                    └───────────────┬───────────────┘
+
+┌───────────────────────────────────▼───────────────────────────────────────────┐
+│                          LAYER 3: CLOUD LAYER                                 │
+│                      (Data Storage & AI Processing)                           │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+                                    │
+                    ┌───────────────▼───────────────┐
+                    │                               │
+                    │   ┌─────────────────────┐    │
+                    │   │   Time-Series DB    │    │
+                    │   │  (InfluxDB /        │    │
+                    │   │   TimescaleDB)      │    │
+                    │   │                     │    │
+                    │   │ • Raw Sensor Data   │    │
+                    │   │ • Timestamped       │    │
+                    │   │ • Indexed by Field  │    │
+                    │   └──────────┬──────────┘    │
+                    │              │                │
+                    └──────────────┼────────────────┘
+                                   │
+                    ┌──────────────▼───────────────┐
+                    │                               │
+                    │   ┌─────────────────────┐    │
+                    │   │  Data Processing    │    │
+                    │   │     Pipeline        │    │
+                    │   │                     │    │
+                    │   │ • Feature Engineering│   │
+                    │   │ • Data Cleaning     │    │
+                    │   │ • Normalization     │    │
+                    │   │ • Anomaly Detection │    │
+                    │   └──────────┬──────────┘    │
+                    │              │                │
+                    └──────────────┼────────────────┘
+                                   │
+                    ┌──────────────▼───────────────┐
+                    │                               │
+                    │   ┌─────────────────────┐    │
+                    │   │   AI Model Engine   │    │
+                    │   │                     │    │
+                    │   │ ┌─────────────────┐ │    │
+                    │   │ │  LSTM Network   │ │    │
+                    │   │ │  (Time Series)  │ │    │
+                    │   │ └────────┬────────┘ │    │
+                    │   │          │          │    │
+                    │   │ ┌────────▼────────┐ │    │
+                    │   │ │ Random Forest   │ │    │
+                    │   │ │  (Features)     │ │    │
+                    │   │ └────────┬────────┘ │    │
+                    │   │          │          │    │
+                    │   │ ┌────────▼────────┐ │    │
+                    │   │ │    XGBoost      │ │    │
+                    │   │ │  (Gradient      │ │    │
+                    │   │ │   Boosting)     │ │    │
+                    │   │ └────────┬────────┘ │    │
+                    │   │          │          │    │
+                    │   │ ┌────────▼────────┐ │    │
+                    │   │ │   Ensemble      │ │    │
+                    │   │ │   (Weighted     │ │    │
+                    │   │ │    Average)     │ │    │
+                    │   │ └────────┬────────┘ │    │
+                    │   └──────────┼──────────┘    │
+                    │              │                │
+                    └──────────────┼────────────────┘
+                                   │
+                    ┌──────────────▼───────────────┐
+                    │                               │
+                    │   ┌─────────────────────┐    │
+                    │   │  Prediction Results │    │
+                    │   │                     │    │
+                    │   │ • Yield Prediction  │    │
+                    │   │ • Confidence Intervals│  │
+                    │   │ • Risk Assessment   │    │
+                    │   │ • Recommendations   │    │
+                    │   └──────────┬──────────┘    │
+                    │              │                │
+                    └──────────────┼────────────────┘
+                                   │
+                    ┌──────────────▼───────────────┐
+                    │                               │
+                    │   ┌─────────────────────┐    │
+                    │   │   Alert System      │    │
+                    │   │                     │    │
+                    │   │ • Low Yield Alert   │    │
+                    │   │ • Disease Risk      │    │
+                    │   │ • Irrigation Needed │    │
+                    │   │ • Nutrient Deficiency│   │
+                    │   └──────────┬──────────┘    │
+                    │              │                │
+                    └──────────────┼────────────────┘
+
+┌───────────────────────────────────▼───────────────────────────────────────────┐
+│                        LAYER 4: APPLICATION LAYER                             │
+│                          (User Interface)                                     │
+└───────────────────────────────────────────────────────────────────────────────┘
+
+                                   │
+                    ┌──────────────▼───────────────┐
+                    │                               │
+        ┌───────────┴───────────┐      ┌───────────┴───────────┐
+        │                       │      │                       │
+        │   ┌───────────────┐   │      │   ┌───────────────┐   │
+        │   │  Mobile App   │   │      │   │   Web App     │   │
+        │   │  (React       │   │      │   │   (React)     │   │
+        │   │   Native)     │   │      │   │               │   │
+        │   │               │   │      │   │               │   │
+        │   │ • Dashboard   │   │      │   │ • Dashboard   │   │
+        │   │ • Predictions │   │      │   │ • Predictions │   │
+        │   │ • Alerts      │   │      │   │ • Alerts      │   │
+        │   │ • Historical  │   │      │   │ • Historical  │   │
+        │   │   Data        │   │      │   │   Data        │   │
+        │   │ • Charts      │   │      │   │ • Maps        │   │
+        │   └───────────────┘   │      │   └───────────────┘   │
+        │                       │      │                       │
+        └───────────────────────┘      └───────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           DATA FLOW SUMMARY                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+1. SENSORS → Collect raw data (every 5-15 minutes)
+   │
+   ↓
+2. EDGE NODES → Validate, preprocess, store locally
+   │
+   ↓
+3. COMMUNICATION → Transmit to gateway (LoRaWAN/WiFi, hourly)
+   │
+   ↓
+4. GATEWAY → Aggregate, validate, store backup
+   │
+   ↓
+5. CLOUD UPLOAD → Batch upload to cloud (every 6 hours)
+   │
+   ↓
+6. TIME-SERIES DB → Store raw sensor data
+   │
+   ↓
+7. DATA PROCESSING → Feature engineering, cleaning
+   │
+   ↓
+8. AI MODEL → Generate predictions (daily)
+   │
+   ↓
+9. RESULTS STORAGE → Store predictions and alerts
+   │
+   ↓
+10. USER INTERFACE → Display dashboards, send notifications
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         KEY DATA TRANSFORMATIONS                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+RAW SENSOR DATA:
+{
+  "timestamp": "2024-01-15T10:30:00Z",
+  "node_id": "field1_node1",
+  "sensor_type": "soil_moisture",
+  "value": 45.2,
+  "unit": "%"
+}
+
+AGGREGATED DATA (Gateway):
+{
+  "timestamp": "2024-01-15T10:00:00Z",
+  "field_id": "field1",
+  "sensors": {
+    "soil_moisture": {"avg": 45.2, "min": 42.1, "max": 48.5},
+    "temperature": {"avg": 22.5, "min": 20.1, "max": 25.0},
+    "humidity": {"avg": 65.3, "min": 60.0, "max": 70.0}
+  }
+}
+
+FEATURE ENGINEERED DATA (Cloud):
+{
+  "field_id": "field1",
+  "date": "2024-01-15",
+  "features": {
+    "avg_soil_moisture_7d": 43.5,
+    "avg_temperature_7d": 21.8,
+    "growing_degree_days": 125.5,
+    "cumulative_rainfall_30d": 45.2,
+    "water_stress_index": 0.15,
+    "disease_risk_score": 0.25
+  }
+}
+
+PREDICTION OUTPUT (AI Model):
+{
+  "field_id": "field1",
+  "prediction_date": "2024-01-15",
+  "predicted_yield": 8500.5,
+  "unit": "kg/hectare",
+  "confidence_interval": {
+    "lower": 7650.0,
+    "upper": 9350.0
+  },
+  "risk_factors": [
+    {"type": "disease", "risk": "low", "probability": 0.15},
+    {"type": "drought", "risk": "medium", "probability": 0.35}
+  ],
+  "recommendations": [
+    "Irrigate within 2 days",
+    "Monitor for fungal diseases",
+    "Apply nitrogen fertilizer in 1 week"
+  ]
+}
+
